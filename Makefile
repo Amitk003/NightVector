@@ -14,7 +14,7 @@ test:
 	python -m pytest -q
 
 run:
-	streamlit run app/streamlit_app.py
+	python -m streamlit run app/streamlit_app.py
 
 data-verify:
 	python scripts/verify_data.py
