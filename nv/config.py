@@ -15,7 +15,7 @@ def _get_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None:
         return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
+    return raw.strip().lower() in {'1', 'true', 'yes', 'on'}
 
 
 def _get_int(name: str, default: int) -> int:
@@ -31,16 +31,16 @@ class Settings:
 
     top_n: int = 2
     seed: int = 42
-    log_level: str = "INFO"
+    log_level: str = 'INFO'
 
-    tmdb_api_key: str = ""
-    llm_api_key: str = ""
-    llm_base_url: str = ""
-    llm_model: str = ""
+    tmdb_api_key: str = ''
+    llm_api_key: str = ''
+    llm_base_url: str = ''
+    llm_model: str = ''
 
     min_match_score: float = 0.55
-    data_dir: str = "data"
-    models_cache_dir: str = "models_cache"
+    data_dir: str = 'data'
+    models_cache_dir: str = 'models_cache'
 
     # Hybrid ranker weights. Tuned against the gold benchmark in a later step.
     weight_content: float = 0.4
@@ -52,15 +52,15 @@ class Settings:
     collab_falloff_min_ratings: int = 20
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         """Build settings from the process environment."""
         return cls(
-            top_n=_get_int("TOP_N", 2),
-            log_level=os.getenv("LOG_LEVEL", "INFO"),
-            tmdb_api_key=os.getenv("TMDB_API_KEY", ""),
-            llm_api_key=os.getenv("LLM_API_KEY", ""),
-            llm_base_url=os.getenv("LLM_BASE_URL", ""),
-            llm_model=os.getenv("LLM_MODEL", ""),
+            top_n=_get_int('TOP_N', 2),
+            log_level=os.getenv('LOG_LEVEL', 'INFO'),
+            tmdb_api_key=os.getenv('TMDB_API_KEY', ''),
+            llm_api_key=os.getenv('LLM_API_KEY', ''),
+            llm_base_url=os.getenv('LLM_BASE_URL', ''),
+            llm_model=os.getenv('LLM_MODEL', ''),
         )
 
 

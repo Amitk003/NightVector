@@ -9,7 +9,8 @@ pyarrow>=15.0
 # Machine learning
 scikit-learn>=1.4,<2.0
 sentence-transformers>=2.7,<4.0
-surprise>=1.1.4,<2.0
+# Collaborative filtering (installs the `surprise` import package)
+scikit-surprise>=1.1.4,<2.0
 
 # Config and IO
 python-dotenv>=1.0,<2.0
