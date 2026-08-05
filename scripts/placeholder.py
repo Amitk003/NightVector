@@ -6,10 +6,9 @@ scripts folder is version controlled from the start.
 
 
 def main() -> None:
-    print("Planned scripts: download_data | enrich_tmdb | embed_movies |")
-    print("                train_collab | tune_weights | verify_data | evaluate")
+    print('Planned scripts: download_data | enrich_tmdb | embed_movies |')
+    print('                train_collab | tune_weights | verify_data | evaluate')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
-
