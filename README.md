@@ -63,7 +63,6 @@ point.
 ## Documentation
 
 - docs/ : architecture, ML design, data, and development guides.
-- memory/ : the project's own memory (idea, roadmap, work log).
 
 ## License
 
