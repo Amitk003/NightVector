@@ -39,11 +39,25 @@ tight.
 ## The tonight vector
 
 The tonight vector is the single vector that represents the current moment.
-It is built from:
+It is built by nv/features/tonight.py from two parts:
 
-- the mood embedding (from the mood bank and any free text), plus
-- normalized numeric fields such as energy, plus
-- one-hot fields such as company.
+- the mood vector: the selected mood selectors are anchored by the mood bank
+  (each selector has a canonical phrase embedded into the same space as the
+  movie descriptions), and free text is a soft modifier on top. The
+  selectors anchor the mood; free text only nudges it. This sub-vector keeps
+  the same dimension as the movie embeddings, so it is the part matched
+  against movies.
+- context features: normalized numeric fields such as energy, plus one-hot
+  fields such as company. They sit alongside the mood vector and feed the
+  downstream scoring, not the movie matching.
+
+## The mood bank
+
+nv/features/mood_bank.py is a fixed table of the mood selectors (tired,
+stressed, want to laugh, meaningful, scary, cozy, and so on). Each selector
+has an anchor phrase and genre weights. Picking several moods averages their
+anchors. The genre weights are reused later by the context score and the
+collaborative cold start.
 
 ## Cold start (the hardest part)
 

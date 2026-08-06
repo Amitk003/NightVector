@@ -21,14 +21,17 @@ stays small and testable:
   environment.
 - nv/data/: loads and cleans the movie dataset, ratings, and metadata. It
   also holds the bundled offline sample data.
+- nv/features/: turns form input into structured features and the tonight
+  vector. It owns the input schema (schema.py), the mood bank
+  (mood_bank.py), and the vector builder (tonight.py).
+- nv/filters/: hard constraint filters applied before any scoring
+  (constraints.py). A movie that breaks a rule never reaches the ranking
+  step.
 - nv/models/: the machine learning pieces. Today it has the content
   embedding module (nv/models/content.py).
 
-The planned subfolders below are added on the branches that build them:
+The planned subfolder below is added on the branch that builds it:
 
-- nv/features/: turns form input into structured features and the tonight
-  vector. Includes the mood bank.
-- nv/filters/: hard constraint filters applied before any scoring.
 - nv/explain/: builds the plain language explanation for a pick.
 
 ## How a request flows
@@ -38,8 +41,10 @@ The whole flow lives in a single recommendation pipeline. In simple terms:
 1. Parse. The form input from the UI becomes a structured object. This is
    done by code in nv/features/.
 2. Build the tonight vector. The mood text and selectors become an embedding,
-   and the numeric and one-hot fields are normalized. It all becomes one
-   vector. This is also in nv/features/.
+   and the numeric and one-hot fields are normalized. The compact mood
+   sub-vector (same dimension as the movie embeddings) is what is matched
+   against movies in the score step; the context fields are normalized
+   alongside it for the downstream scoring. This is also in nv/features/.
 3. Hard filter. Any movie that breaks the time, year, language, or content
    rules is removed. This is nv/filters/.
 4. Score. The hybrid ranker in nv/models/ combines a content score, a
