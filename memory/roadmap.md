@@ -1,4 +1,4 @@
-# NightVector (ContextRank) — Development Roadmap
+# NightVector (ContextRank) - Development Roadmap
 
 > Goal: a Streamlit movie recommendation app that turns "tonight's situation" into a
 > **tonight vector**, applies hard filters, then ranks the survivors with a hybrid ML
@@ -22,7 +22,7 @@ Environment: Windows / PowerShell 5.1, Python 3.11.9, pip 24.0, git available.
 
 ---
 
-## Phase 0 — Project Skeleton & Tooling
+## Phase 0 - Project Skeleton & Tooling
 
 **Goal:** A runnable, well-structured Python project that installs and lints.
 
@@ -72,7 +72,7 @@ Environment: Windows / PowerShell 5.1, Python 3.11.9, pip 24.0, git available.
 
 ---
 
-## Phase 0.5 — Thin Vertical Slice (Content-Only First Light)
+## Phase 0.5 - Thin Vertical Slice (Content-Only First Light)
 
 **Goal:** A throwaway end-to-end loop *before* the heavy ML, so the product thesis
 ("one justified pick, never a list") is demoable within days and the ML matures under it.
@@ -85,9 +85,9 @@ plumbing on the idea.
 ### Tasks
 1. Reuse the barest data slice (movies with runtime + overview only).
    - **Bundle a tiny static dataset (~50–100 well-known movies with overview + runtime) into the
-     slice** — Phase 0.5 depends only on Phase 0, *not* on Phase 1's pipeline, so it cannot borrow
+     slice** - Phase 0.5 depends only on Phase 0, *not* on Phase 1's pipeline, so it cannot borrow
      Phase 1 data. (This is consistent with its throwaway purpose and keeps it demoable day one.)
-2. Minimal `recommend()` — hard filter (time/language) then TF-IDF cosine on `mood_text`
+2. Minimal `recommend()` - hard filter (time/language) then TF-IDF cosine on `mood_text`
    (single input field) → top 2.
 3. Minimal Streamlit page rendering one result card (title, runtime, match %, one-sentence
    template explanation).
@@ -104,7 +104,7 @@ plumbing on the idea.
 
 ---
 
-## Phase 1 — Data Pipeline (MovieLens + TMDB metadata)
+## Phase 1 - Data Pipeline (MovieLens + TMDB metadata)
 
 **Goal:** A clean, offline movie dataset with ratings, plot, genres, runtime, language,
 and content attributes (for filtering).
@@ -113,7 +113,7 @@ and content attributes (for filtering).
 1. `scripts/download_data.py`:
    - MovieLens 100k/1M (or latest stable) → `data/raw/ml-latest-small/`.
    - **Record the MovieLens [usage license](https://grouplens.org/datasets/movielens/) and TMDB
-     attribution in `README.md`** — required if this repo goes public.
+     attribution in `README.md`** - required if this repo goes public.
    - Fallback: built-in mini sample if download fails.
 2. **TMDB metadata enrichment** (`scripts/enrich_tmdb.py`):
    - Map MovieLens IDs → TMDB IDs via `links.csv`.
@@ -144,7 +144,7 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 2 — Content Embeddings (Movie Plots → Vectors)
+## Phase 2 - Content Embeddings (Movie Plots → Vectors)
 
 **Goal:** Precomputed vectors so runtime scoring is instant, plus movie-vector lookup.
 
@@ -170,7 +170,7 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 3 — Tonight Vector & Hard Filters
+## Phase 3 - Tonight Vector & Hard Filters
 
 **Goal:** Turn the form into a vector and enforce hard constraints before ranking.
 
@@ -181,7 +181,7 @@ and content attributes (for filtering).
    - `company` (solo / partner / friends / family / kids)
    - `energy` (1–5)
    - `min_year`, `max_runtime`, `language`, `no_violence`, `no_sex`, `no_strong_language`, `adult_content_ok`, `kid_friendly`
-2. **THE MOOD BANK** (`nv/features/mood_bank.py`) — the bridge between UI words and math,
+2. **THE MOOD BANK** (`nv/features/mood_bank.py`) - the bridge between UI words and math,
    owned here so it is *not* an afterthought:
    - A canonical table mapping every fixed `mood_selector` (tired, stressed, want to laugh,
      meaningful, scary, cozy…) to (a) a **canonical embedding vector** and (b) **genre/tone
@@ -199,7 +199,7 @@ and content attributes (for filtering).
 4. `nv/filters/constraints.py`:
    - `apply_hard_filters(df, constraints) -> df` (runtime, year, language, content flags, kid-friendly).
    - **Explicit safety semantics:** if a rule is active (`no_violence`) and a movie's flag is
-     `unknown`, that movie is **excluded**, not passed — no silent assumptions. Unknown ≠ safe.
+     `unknown`, that movie is **excluded**, not passed - no silent assumptions. Unknown ≠ safe.
    - A movie flagged `no` for a *disabled* rule is unaffected; flags only bite when the user turns
      the rule on.
 5. Validation: bad input (runtime > max, empty everything) → friendly Streamlit errors.
@@ -215,15 +215,15 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 4 — Collaborative Model (MovieLens signals)
+## Phase 4 - Collaborative Model (MovieLens signals)
 
-**Goal:** A trained model capturing "people who liked X also liked Y" — scored per candidate.
+**Goal:** A trained model capturing "people who liked X also liked Y" - scored per candidate.
 
 ### Tasks
 1. `scripts/train_collab.py`:
    - **Path A (recommended, light):** Surprise `SVD` (k=20) trained on MovieLens ratings.
    - Fallback: scikit-learn `TruncatedSVD` on the user–item matrix if Surprise is awkward to install.
-2. **THE COLD-START PROBLEM — owned, not a sub-bullet.** A brand-new user has no rating history,
+2. **THE COLD-START PROBLEM - owned, not a sub-bullet.** A brand-new user has no rating history,
    so what feeds SVD? Concrete default strategy (in order):
    a. **Synthetic pseudo-user:** build a *virtual user row* = mean of all real users' ratings for
       movies matching the tonight vector's genre/mood weights (weighted by the mood-bank weights).
@@ -236,12 +236,12 @@ and content attributes (for filtering).
       2. **Solve for the latent factor** `f` (1×k): `f = y · Vᵀ · (V·Vᵀ + λI)⁻¹`.
       3. **Predict each candidate** and re-apply the bias: `pred(movie) = μ + b_i + f · V[:,movie]`,
          then map to 0–1 for `collab_score`.
-      Omitting `μ`/`b_i` is not a scale nitpick — item bias varies per movie, so it changes candidate
-      *order*, not just magnitude. (Simpler alternative: append the pseudo-user row and refit — slower,
+      Omitting `μ`/`b_i` is not a scale nitpick - item bias varies per movie, so it changes candidate
+      *order*, not just magnitude. (Simpler alternative: append the pseudo-user row and refit - slower,
       simpler; **pick one and document it**.)
    c. Map the predicted rating to 0–1 `collab_score`.
    d. **Declared fallback (matches the math):** with `λI` the k×k inverse is technically always
-      invertible — but when the pseudo-user has rated **`n < k`** movies the system is
+      invertible - but when the pseudo-user has rated **`n < k`** movies the system is
       **underdetermined** (solving k factors from fewer than k observations), so `f` is an
       unstable minimum-norm estimate, not a trustworthy signal. Trigger on `n < k` (e.g. <20 for
       k=20) for that instability, not "impossible inversion". Drop to global **popularity percentile**
@@ -270,7 +270,7 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 5 — Hybrid Ranker + Recommendation Endpoint
+## Phase 5 - Hybrid Ranker + Recommendation Endpoint
 
 **Goal:** Combine content + collaborative + context-fit into one final score and return 1–2 picks.
 
@@ -301,20 +301,20 @@ and content attributes (for filtering).
 
 ### Acceptance Criteria
 - [ ] Top results always respect hard filters.
-- [ ] Returns exactly 1–2 results, a refine prompt (best < MIN_MATCH_SCORE), or a graceful empty-state message — never a forced bad pick.
+- [ ] Returns exactly 1–2 results, a refine prompt (best < MIN_MATCH_SCORE), or a graceful empty-state message - never a forced bad pick.
 - [ ] Deterministic given same input (seed).
 - [ ] `tune_weights.py` runs against `tonight_gold.json` and reports tuned vs. default weights.
 
 ---
 
-## Phase 6 — Explanation Generator
+## Phase 6 - Explanation Generator
 
 **Goal:** Clear, constraint-referencing justification for each pick.
 
 ### Tasks
-1. `nv/explain/rules.py` (ML fallback — always available):
+1. `nv/explain/rules.py` (ML fallback - always available):
    - Template explanations referencing actual constraints:
-     e.g. *"94 min — fits your 95-min window."* / *"Drama + thoughtful tone matches 'want something meaningful'."* / *"High-energy comedy, good for friends."* / *"No violence per your filter."*
+     e.g. *"94 min - fits your 95-min window."* / *"Drama + thoughtful tone matches 'want something meaningful'."* / *"High-energy comedy, good for friends."* / *"No violence per your filter."*
 2. `nv/explain/llm.py` (optional):
    - Free-tier LLM (e.g. Groq/OpenRouter free models or local Ollama) generates 2–3 sentences.
    - Strict prompt schema; JSON validation; timeout; silent fallback to rules on any failure.
@@ -331,7 +331,7 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 7 — Streamlit UI (Result Card + Feedback)
+## Phase 7 - Streamlit UI (Result Card + Feedback)
 
 **Goal:** The full user-facing flow from form to decision.
 
@@ -343,7 +343,7 @@ and content attributes (for filtering).
      match score, explanation, trailer button (TMDB videos), "Accept" and "Refine" buttons.
 3. **Session state** (`app/state.py`):
    - Keep last vector + results; "Refine" re-renders form pre-filled; "Accept" closes the loop.
-4. **Feedback loop (light) — session-only, explicitly walled off from Phase 5 tuning:**
+4. **Feedback loop (light) - session-only, explicitly walled off from Phase 5 tuning:**
    - Accept/reject buttons adjust weights within session (small delta on `w_c`/`w_cf`), re-rank same candidates.
    - These deltas live on the **session copy** of the weights (`session_state`) and are **never**
      written back to the persisted tuned config from `tune_weights.py`. Document this boundary:
@@ -362,7 +362,7 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 8 — TMDB & LLM Enhancements (Optional, Behind Keys)
+## Phase 8 - TMDB & LLM Enhancements (Optional, Behind Keys)
 
 **Goal:** Richer metadata + nicer language when keys exist; zero-dependency otherwise.
 
@@ -382,21 +382,21 @@ and content attributes (for filtering).
 
 ---
 
-## Phase 9 — Evaluation, Polish & Packaging
+## Phase 9 - Evaluation, Polish & Packaging
 
 **Goal:** Measure quality, harden UX, ship.
 
 ### Tasks
 1. Evaluation notebook/script `scripts/evaluate.py`:
    - Offline: content sanity, CF hit-rate, filter violation rate (must be 0%), **minimum-gate
-     "zero picks" rate** (should be >0% on hard inputs — proves rejection works).
+     "zero picks" rate** (should be >0% on hard inputs - proves rejection works).
    - Online: 10-scenario micro-survey against hand-picked "good tonight" picks.
    - **Report weight provenance:** tuned value vs. default constants, so we know if the ranker is
      actually tuned.
    - **Source-of-truth rule for tuning:** `tonight_gold.json` is seeded in Phase 0.5 and **grown from
      Phase 5 onward**; it is the canonical target for weight tuning. The 10-scenario online survey is
      for *product/UX* sanity, not for re-tuning. If the survey contradicts the gold set, refine the
-     gold set — never silently re-tune on survey data — so weights stay reproducible.
+     gold set - never silently re-tune on survey data - so weights stay reproducible.
 2. Performance: embedding load, ranking latency (< 1 s after warm cache).
 3. README: setup, keys, demos, architecture diagram.
 4. Package as a single launch script (`run.ps1` / `Makefile`) with venv setup.
@@ -420,7 +420,7 @@ distinctly (Phase 7 acceptance).
 
 | Phase | Depends on | Est. effort | Checkpoint demo |
 |-------|-----------|-------------|-----------------|
-| 0 Skeleton | — | S | app launches |
+| 0 Skeleton | - | S | app launches |
 | 0.5 Vertical Slice | 0 | S | ugly-but-working product loop |
 | 1 Data | 0 | M | dataset summary |
 | 2 Embeddings | 1 | M | similar-movie sanity |
@@ -435,7 +435,7 @@ distinctly (Phase 7 acceptance).
 S < 1 day · M ~1–2 days · L ~3–4 days · XL ~5+ days (single dev, intermediate ML)
 Phase 0.5 is the cheap insurance that the product loop is proven before the heavy ML is built.
 Plan for ~15–20 days using Windows/PowerShell quirks + first-run model and data downloads. If the
-deadline is hard, cut scope (skip Phase 8; keep embeddings cache) — never cut the hard-filter
+deadline is hard, cut scope (skip Phase 8; keep embeddings cache) - never cut the hard-filter
 guarantee.
 
 ### Risks & Mitigations
@@ -459,7 +459,7 @@ guarantee.
 - `ruff check` clean, `pytest` green.
 - No-key mode fully functional (posters/LLM optional).
 - Hard-filter violation rate = 0% in evaluation, **including `unknown`-flagged movies excluded under active safety rules.**
-- When no pick clears `MIN_MATCH_SCORE`, the app returns a "loosen constraints" prompt — it never forces a bad answer.
+- When no pick clears `MIN_MATCH_SCORE`, the app returns a "loosen constraints" prompt - it never forces a bad answer.
 - Cold-start collaborative score is always computed via the pseudo-user + labeled fallback (never silent popularity).
 - Weights are either tuned against the gold micro-benchmark or explicitly reported as defaults.
 - Session feedback (Phase 7) never overwrites the persisted tuned weights; it is ephemeral session state.

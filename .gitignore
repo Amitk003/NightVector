@@ -61,7 +61,9 @@ Thumbs.db
 data/raw/
 data/processed/
 models_cache/
-logs/
+
+# Local runtime logs (application logs, not the project memory folder)
+runtime_logs/
 
 # Key files that may contain secrets
 *.key
