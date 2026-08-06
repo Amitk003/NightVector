@@ -58,7 +58,8 @@ python -m pytest
 ## Logging
 
 - Write every session to memory/logs/work.log: what you did, commands run,
-  things installed or removed, and decisions made.
+  things installed or removed, and decisions made. This folder stays local
+  and is not part of the pushed repository.
 - Keep the memory and docs files up to date when the design changes.
 
 ## Being careful with the repo
