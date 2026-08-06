@@ -132,9 +132,10 @@ def fold_in_user(
     Returns the k-length user factor vector.
     """
     movie_ids = list(pseudo_ratings.keys())
-    if len(movie_ids) < K_FACTORS:
+    factor_count = model.item_factors.shape[1]
+    if len(movie_ids) < factor_count:
         raise ValueError(
-            f'Fold-in needs at least {K_FACTORS} rated movies; got {len(movie_ids)}. '
+            f'Fold-in needs at least {factor_count} rated movies; got {len(movie_ids)}. '
             'Use the popularity fallback instead.'
         )
 
@@ -151,7 +152,8 @@ def fold_in_user(
     # f = y V (Vt V + lambda I)^-1 with V as (n, k) item factors. The
     # k-by-k gram keeps the ridge term on the factor space, matching the
     # roadmap form f = y Vt (V Vt + lambda I)^-1 with V as (k, n).
-    gram = V.T @ V + ridge_lambda * np.eye(K_FACTORS)
+    k = V.shape[1]
+    gram = V.T @ V + ridge_lambda * np.eye(k)
     f = (y @ V) @ np.linalg.inv(gram)
     return f
 
@@ -193,7 +195,10 @@ def collab_score(
     When a folded-in user factor is available, the predicted rating is
     normalized to 0-1. When not (the fallback path), the popularity
     percentile is used and the caller should label the pick as popular.
+    Movies that are not in the trained model (never rated) score 0.
     """
+    if movie_id not in model.movie_ids:
+        return 0.0
     if user_factor is None:
         return popularity_score(model, movie_id)
     predicted = predict_for_user(model, user_factor, movie_id)
