@@ -31,19 +31,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nv.data.loaders import PROCESSED_DIR, load_links_raw, metadata_clean_path
 
 TMDB_API_BASE = 'https://api.themoviedb.org/3/movie'
+TMDB_RATE_DELAY_SECONDS = 0.25
 
 
-def fetch_tmdb_metadata(tmdb_id: int, api_key: str) -> dict:
-    """Fetch metadata for one TMDB movie id, or an empty dict on failure."""
+def fetch_tmdb_metadata(tmdb_id: int, api_key: str) -> dict:  # noqa: C901 - retry bookkeeping
+    """Fetch metadata for one TMDB movie id, or an empty dict on failure.
+
+    TMDB limits requests to about 4 per second. The caller sleeps between
+    calls; here we retry a 429/5xx a few times with backoff instead of
+    silently dropping the movie.
+    """
     url = f'{TMDB_API_BASE}/{tmdb_id}'
-    response = requests.get(
-        url,
-        params={'api_key': api_key, 'language': 'en-US'},
-        timeout=15,
-    )
-    if response.status_code != 200:
+    attempts = 3
+    for attempt in range(1, attempts + 1):
+        response = requests.get(
+            url,
+            params={'api_key': api_key, 'language': 'en-US'},
+            timeout=15,
+        )
+        if response.status_code == 200:
+            return _parse_metadata(response.json())
+        if response.status_code in (429, 500, 502, 503, 504) and attempt < attempts:
+            wait = TMDB_RATE_DELAY_SECONDS * (2**attempt)
+            time.sleep(wait)
+            continue
+        # 404 means the movie is not on TMDB; others (401, ...) are real problems.
+        if response.status_code == 404:
+            return {}
+        print(
+            f'TMDB request failed for movie {tmdb_id}: '
+            f'{response.status_code}. Wrote it as missing metadata.'
+        )
         return {}
-    data = response.json()
+    return {}
+
+
+def _parse_metadata(data: dict) -> dict:
     genres = '|'.join(g['name'] for g in data.get('genres', []))
     return {
         'runtime_minutes': data.get('runtime'),
@@ -54,7 +77,7 @@ def fetch_tmdb_metadata(tmdb_id: int, api_key: str) -> dict:
     }
 
 
-def enrich_all(api_key: str, delay: float = 0.05) -> pd.DataFrame:
+def enrich_all(api_key: str, delay: float = TMDB_RATE_DELAY_SECONDS) -> pd.DataFrame:
     """Fetch metadata for every movie with a tmdb id, with rate limiting."""
     links = load_links_raw().dropna(subset=['tmdbId'])
     links['tmdbId'] = links['tmdbId'].astype(int)

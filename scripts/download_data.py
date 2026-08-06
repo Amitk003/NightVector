@@ -14,11 +14,11 @@ https://grouplens.org/datasets/movielens/
 from __future__ import annotations
 
 import shutil
-import sys
 import zipfile
 from pathlib import Path
 
 import requests
+from nv.data.loaders import BUNDLED_MOVIES, BUNDLED_RATINGS
 
 MOVIELENS_URL = 'https://files.grouplens.org/datasets/movielens/ml-latest-small.zip'
 RAW_DIR = Path('data/raw/ml-latest-small')
@@ -64,8 +64,13 @@ def main() -> None:
     try:
         download_ml_latest_small()
     except Exception as exc:  # noqa: BLE001 - any failure falls back to sample
-        print(f'Download failed ({exc}). The pipeline will use the built-in sample.')
-        sys.exit(1)
+        print(f'Download failed ({exc}). Using the bundled sample dataset instead.')
+        if BUNDLED_MOVIES.exists() and BUNDLED_RATINGS.exists():
+            print(
+                'The bundled sample covers a curated set of movies. The pipeline will still work.'
+            )
+        else:
+            print('No bundled sample found. The data pipeline cannot run.')
 
 
 if __name__ == '__main__':

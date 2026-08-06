@@ -1,0 +1,47 @@
+movieId,title,genres
+1,Toy Story (1995),Adventure|Animation|Children|Comedy|Fantasy
+2,Jumanji (1995),Adventure|Children|Fantasy
+296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller
+318,"Shawshank Redemption, The (1994)",Crime|Drama
+356,Forrest Gump (1994),Comedy|Drama|Romance|War
+364,"Lion King, The (1994)",Adventure|Animation|Children|Drama|Musical|IMAX
+593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller
+858,"Godfather, The (1972)",Crime|Drama
+1197,"Princess Bride, The (1987)",Action|Adventure|Comedy|Fantasy|Romance
+1221,"Godfather: Part II, The (1974)",Crime|Drama
+1246,Dead Poets Society (1989),Drama
+1265,Groundhog Day (1993),Comedy|Fantasy|Romance
+1270,Back to the Future (1985),Adventure|Comedy|Sci-Fi
+1682,"Truman Show, The (1998)",Comedy|Drama|Sci-Fi
+1704,Good Will Hunting (1997),Drama|Romance
+1968,"Breakfast Club, The (1985)",Comedy|Drama
+2256,Parasite (1982),Horror|Sci-Fi
+2571,"Matrix, The (1999)",Action|Sci-Fi|Thriller
+2918,Ferris Bueller's Day Off (1986),Comedy
+2959,Fight Club (1999),Action|Crime|Drama|Thriller
+3000,Princess Mononoke (Mononoke-hime) (1997),Action|Adventure|Animation|Drama|Fantasy
+3114,Toy Story 2 (1999),Adventure|Animation|Children|Comedy|Fantasy
+4306,Shrek (2001),Adventure|Animation|Children|Comedy|Fantasy|Romance
+4973,"Amelie (Fabuleux destin d'Amélie Poulain, Le) (2001)",Comedy|Romance
+5618,Spirited Away (Sen to Chihiro no kamikakushi) (2001),Adventure|Animation|Fantasy
+5971,My Neighbor Totoro (Tonari no Totoro) (1988),Animation|Children|Drama|Fantasy
+6377,Finding Nemo (2003),Adventure|Animation|Children|Comedy
+6711,Lost in Translation (2003),Comedy|Drama|Romance
+7361,Eternal Sunshine of the Spotless Mind (2004),Drama|Romance|Sci-Fi
+48516,"Departed, The (2006)",Crime|Drama|Thriller
+51540,Zodiac (2007),Crime|Drama|Thriller
+58559,"Dark Knight, The (2008)",Action|Crime|Drama|IMAX
+68954,Up (2009),Adventure|Animation|Children|Drama
+78499,Toy Story 3 (2010),Adventure|Animation|Children|Comedy|Fantasy|IMAX
+79132,Inception (2010),Action|Crime|Drama|Mystery|Sci-Fi|Thriller|IMAX
+80463,"Social Network, The (2010)",Drama
+106696,Frozen (2013),Adventure|Animation|Comedy|Fantasy|Musical|Romance
+106782,"Wolf of Wall Street, The (2013)",Comedy|Crime|Drama
+106920,Her (2013),Drama|Romance|Sci-Fi
+109374,"Grand Budapest Hotel, The (2014)",Comedy|Drama
+109487,Interstellar (2014),Sci-Fi|IMAX
+112552,Whiplash (2014),Drama
+112556,Gone Girl (2014),Drama|Thriller
+164909,La La Land (2016),Comedy|Drama|Romance
+168250,Get Out (2017),Horror
+177765,Coco (2017),Adventure|Animation|Children

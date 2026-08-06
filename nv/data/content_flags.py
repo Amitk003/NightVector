@@ -58,7 +58,6 @@ LANGUAGE_KEYWORDS: tuple[str, ...] = (
 
 # Genres that imply certain content even without a plot overview.
 VIOLENCE_GENRES: tuple[str, ...] = ('Horror', 'Thriller', 'Crime', 'War')
-EROTIC_GENRES: tuple[str, ...] = ()
 
 ADULT_GENRES: tuple[str, ...] = ('Adult', 'Erotica')
 
@@ -112,26 +111,25 @@ def classify_flags(overview: str, genres: str) -> ContentFlags:
 
     The genres string uses the MovieLens pipe format, for example
     "Adventure|Animation|Children|Comedy|Fantasy".
+
+    Genre evidence applies even when the overview is missing. A genre is
+    hard evidence, so it can upgrade a status to "flag" (for example Horror
+    implies violence, Adult or Erotica implies sex and adult content). Text
+    evidence is preferred when both exist.
     """
     genre_names: list[str] = []
     if genres:
         genre_names = [g for g in str(genres).split('|') if g]
 
-    if not _normalize_text(overview) and not genre_names:
+    text = _normalize_text(overview)
+    if not text and not genre_names:
         return ContentFlags()
-    # Unknown if we have no text at all to reason about.
-    if not _normalize_text(overview):
-        return ContentFlags(
-            violence=KNOWN_UNKNOWN,
-            sex=KNOWN_UNKNOWN,
-            strong_language=KNOWN_UNKNOWN,
-        )
 
-    violence = _classify(overview, VIOLENCE_KEYWORDS)
-    sex = _classify(overview, SEX_KEYWORDS)
-    strong_language = _classify(overview, LANGUAGE_KEYWORDS)
+    violence = _classify(text, VIOLENCE_KEYWORDS)
+    sex = _classify(text, SEX_KEYWORDS)
+    strong_language = _classify(text, LANGUAGE_KEYWORDS)
 
-    if violence == KNOWN_NO_FLAG and any(g in VIOLENCE_GENRES for g in genre_names):
+    if any(g in VIOLENCE_GENRES for g in genre_names):
         violence = KNOWN_FLAG
 
     if any(g in ADULT_GENRES for g in genre_names):

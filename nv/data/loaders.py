@@ -15,7 +15,10 @@ from nv.data.content_flags import classify_flags
 
 RAW_DIR = Path('data/raw/ml-latest-small')
 PROCESSED_DIR = Path('data/processed')
-BUNDLED_METADATA = Path(__file__).parent / 'sample_metadata.csv'
+BUNDLED_DIR = Path(__file__).parent
+BUNDLED_METADATA = BUNDLED_DIR / 'sample_metadata.csv'
+BUNDLED_MOVIES = BUNDLED_DIR / 'sample_movies.csv'
+BUNDLED_RATINGS = BUNDLED_DIR / 'sample_ratings.csv'
 
 MOVIES_RAW = RAW_DIR / 'movies.csv'
 RATINGS_RAW = RAW_DIR / 'ratings.csv'
@@ -48,21 +51,36 @@ def _clean_title(title: str) -> str:
 
 
 def load_movies_raw() -> pd.DataFrame:
-    """Load the raw movies table and add parsed year and clean title."""
-    df = pd.read_csv(MOVIES_RAW)
+    """Load the raw movies table and add parsed year and clean title.
+
+    Falls back to the bundled sample when the full MovieLens download is
+    not present, so the pipeline keeps working offline.
+    """
+    if MOVIES_RAW.exists():
+        df = pd.read_csv(MOVIES_RAW)
+    elif BUNDLED_MOVIES.exists():
+        df = pd.read_csv(BUNDLED_MOVIES)
+    else:
+        return pd.DataFrame()
     df['year'] = df['title'].map(_parse_year)
     df['clean_title'] = df['title'].map(_clean_title)
     return df
 
 
 def load_ratings_raw() -> pd.DataFrame:
-    """Load the raw ratings table."""
-    return pd.read_csv(RATINGS_RAW)
+    """Load the raw ratings table, falling back to the bundled sample."""
+    if RATINGS_RAW.exists():
+        return pd.read_csv(RATINGS_RAW)
+    if BUNDLED_RATINGS.exists():
+        return pd.read_csv(BUNDLED_RATINGS)
+    return pd.DataFrame()
 
 
 def load_links_raw() -> pd.DataFrame:
     """Load the raw links table (movieId to imdbId/tmdbId)."""
-    return pd.read_csv(LINKS_RAW)
+    if LINKS_RAW.exists():
+        return pd.read_csv(LINKS_RAW)
+    return pd.DataFrame()
 
 
 def load_metadata() -> pd.DataFrame:
@@ -103,12 +121,20 @@ def apply_metadata(movies: pd.DataFrame, metadata: pd.DataFrame) -> pd.DataFrame
     overview stay empty and the content flags become unknown.
     """
     if metadata.empty:
-        for col in ('runtime_minutes', 'overview', 'original_language'):
+        for col in ('runtime_minutes', 'overview', 'original_language', 'vote_average'):
             movies[col] = pd.NA
+        movies['genres_tmdb'] = pd.NA
         movies['has_metadata'] = False
         return movies
 
-    meta_cols = ['movieId', 'runtime_minutes', 'overview', 'original_language']
+    meta_cols = [
+        'movieId',
+        'runtime_minutes',
+        'overview',
+        'original_language',
+        'vote_average',
+        'genres_tmdb',
+    ]
     present = [c for c in meta_cols if c in metadata.columns]
     merged = movies.merge(metadata[present], on='movieId', how='left')
     merged['has_metadata'] = merged['runtime_minutes'].notna() | merged['overview'].notna()

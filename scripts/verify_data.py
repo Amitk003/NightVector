@@ -19,9 +19,9 @@ from nv.data.loaders import build_clean_dataset, load_clean_movies, load_clean_r
 
 
 def main() -> None:
-    if not load_clean_movies().empty:
-        movies, ratings = load_clean_movies(), load_clean_ratings()
-    else:
+    movies = load_clean_movies()
+    ratings = load_clean_ratings()
+    if movies.empty:
         movies, ratings = build_clean_dataset()
 
     print('NightVector data summary')

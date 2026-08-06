@@ -43,7 +43,9 @@ unknown flag are excluded. They are never silently treated as safe.
 The app works with no keys and no network at runtime:
 
 - Metadata is cached locally in data/processed/.
-- If the MovieLens download fails, a small built-in sample is used.
+- If the MovieLens download fails, the loaders fall back to a bundled sample
+  of curated movies together with real ratings (nv/data/sample_movies.csv and
+  nv/data/sample_ratings.csv), so the pipeline still produces a dataset.
 - Posters fall back to local placeholder images.
 - Explanations fall back to the rules based generator.
 
@@ -60,4 +62,5 @@ quality issues. It runs after the data pipeline is built.
 - data/raw/: downloaded files (gitignored).
 - data/processed/: cleaned parquet files (gitignored).
 - models_cache/: embeddings and trained models (gitignored).
-- A static sample metadata file ships in the repo for the no-key case.
+- nv/data/sample_metadata.csv, sample_movies.csv and sample_ratings.csv: a
+  static sample dataset shipped in the repo for the offline, no-download case.

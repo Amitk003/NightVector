@@ -39,6 +39,24 @@ def test_violence_genre_flags_even_without_keyword() -> None:
     assert flags.violence == KNOWN_FLAG
 
 
+def test_violence_genre_flags_without_overview() -> None:
+    flags = classify_flags('', 'Horror')
+    assert flags.violence == KNOWN_FLAG
+
+
+def test_adult_genre_flags_without_overview() -> None:
+    flags = classify_flags('', 'Erotica')
+    assert flags.sex == KNOWN_FLAG
+    assert flags.adult == KNOWN_FLAG
+
+
+def test_unknown_overview_stays_unknown_without_genre_evidence() -> None:
+    flags = classify_flags('', 'Comedy')
+    assert flags.violence == KNOWN_UNKNOWN
+    assert flags.strong_language == KNOWN_UNKNOWN
+    assert flags.adult == KNOWN_NO_FLAG
+
+
 def test_no_genres_and_no_overview_is_all_clear_default() -> None:
     flags = classify_flags('', '')
     assert flags.asdict() == {

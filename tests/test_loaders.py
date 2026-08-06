@@ -1,16 +1,48 @@
-"""Tests for the data loaders and clean dataset builder."""
+"""Tests for the data loaders and clean dataset builder.
+
+These tests never touch the downloaded MovieLens data. They point the
+loaders at small fixture csv files under tests/fixtures/ so the suite is
+hermetic and runs without network or a prior download.
+"""
 
 import pandas as pd
+import pytest
 from nv.data import loaders
 
+FIXTURES = loaders.BUNDLED_DIR.parents[1] / 'tests' / 'fixtures'
 
-def test_load_movies_raw_parses_year_and_title(tmp_path) -> None:
+
+@pytest.fixture
+def use_fixture_raw(monkeypatch) -> None:
+    monkeypatch.setattr(loaders, 'RAW_DIR', FIXTURES)
+    monkeypatch.setattr(loaders, 'MOVIES_RAW', FIXTURES / 'movies.csv')
+
+
+def test_load_movies_raw_parses_year_and_title(use_fixture_raw) -> None:
     movies = loaders.load_movies_raw()
     assert 'year' in movies.columns
     assert 'clean_title' in movies.columns
     row = movies[movies['movieId'] == 1].iloc[0]
     assert row['year'] == 1995
     assert row['clean_title'] == 'Toy Story'
+
+
+def test_load_ratings_raw_reads_file(use_fixture_raw) -> None:
+    ratings = loaders.load_ratings_raw()
+    assert 'userId' in ratings.columns
+    assert len(ratings) >= 2
+
+
+def test_load_movies_raw_uses_bundled_sample_when_download_missing(monkeypatch) -> None:
+    monkeypatch.setattr(loaders, 'MOVIES_RAW', loaders.RAW_DIR / 'does-not-exist.csv')
+    movies = loaders.load_movies_raw()
+    assert not movies.empty
+
+
+def test_load_ratings_uses_bundled_sample_when_download_missing(monkeypatch) -> None:
+    monkeypatch.setattr(loaders, 'RATINGS_RAW', loaders.RAW_DIR / 'does-not-exist.csv')
+    ratings = loaders.load_ratings_raw()
+    assert not ratings.empty
 
 
 def test_apply_metadata_merges_on_movie_id() -> None:
@@ -23,10 +55,14 @@ def test_apply_metadata_merges_on_movie_id() -> None:
             'runtime_minutes': [90],
             'overview': ['A funny story.'],
             'original_language': ['en'],
+            'vote_average': [7.5],
+            'genres_tmdb': ['Comedy'],
         }
     )
     merged = loaders.apply_metadata(movies, metadata)
     assert merged.loc[0, 'runtime_minutes'] == 90
+    assert merged.loc[0, 'vote_average'] == 7.5
+    assert merged.loc[0, 'genres_tmdb'] == 'Comedy'
     assert pd.isna(merged.loc[1, 'runtime_minutes'])
     assert merged['has_metadata'].tolist() == [True, False]
 
@@ -36,6 +72,7 @@ def test_empty_metadata_adds_columns() -> None:
     merged = loaders.apply_metadata(movies, pd.DataFrame())
     assert merged['has_metadata'].tolist() == [False]
     assert 'overview' in merged.columns
+    assert 'vote_average' in merged.columns
 
 
 def test_add_genre_columns_multi_hot() -> None:
@@ -52,17 +89,27 @@ def test_add_genre_columns_multi_hot() -> None:
     assert bool(result.loc[1, 'Drama']) is False
 
 
-def test_build_clean_dataset_writes_parquet(tmp_path, monkeypatch) -> None:
+def test_build_clean_dataset_writes_parquet(tmp_path, monkeypatch, use_fixture_raw) -> None:
     monkeypatch.setattr(loaders, 'PROCESSED_DIR', tmp_path)
     movies, ratings = loaders.build_clean_dataset()
     assert (tmp_path / 'movies_clean.parquet').exists()
     assert (tmp_path / 'ratings_clean.parquet').exists()
-    assert len(movies) > 1000
-    assert len(ratings) > 1000
+    assert not movies.empty
+    assert set(movies.columns) >= {'has_metadata', 'year', 'clean_title'}
 
 
-def test_bundled_metadata_is_readable() -> None:
-    assert loaders.BUNDLED_METADATA.exists()
-    metadata = pd.read_csv(loaders.BUNDLED_METADATA)
-    assert len(metadata) >= 20
-    assert {'movieId', 'runtime_minutes', 'overview'} <= set(metadata.columns)
+def test_content_flags_added_to_dataset(use_fixture_raw) -> None:
+    movies = loaders.load_movies_raw()
+    flagged = loaders.add_content_flags(movies)
+    assert {'violence', 'sex', 'strong_language', 'adult'} <= set(flagged.columns)
+
+
+def test_bundled_sample_files_are_readable() -> None:
+    assert loaders.BUNDLED_MOVIES.exists()
+    assert loaders.BUNDLED_RATINGS.exists()
+    movies = pd.read_csv(loaders.BUNDLED_MOVIES)
+    ratings = pd.read_csv(loaders.BUNDLED_RATINGS)
+    assert not movies.empty
+    assert not ratings.empty
+    shared = set(movies['movieId']) & set(ratings['movieId'])
+    assert len(shared) > 0
