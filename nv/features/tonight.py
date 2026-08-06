@@ -18,7 +18,7 @@ from __future__ import annotations
 import numpy as np
 
 from nv.features.mood_bank import anchor_texts
-from nv.features.schema import ENERGY_MAX, ENERGY_MIN, COMPANY_OPTIONS, TonightInput
+from nv.features.schema import COMPANY_OPTIONS, ENERGY_MAX, ENERGY_MIN, TonightInput
 
 # How much the free text counts against the selected mood selectors. The
 # selectors anchor the mood; the free text only nudges it.
