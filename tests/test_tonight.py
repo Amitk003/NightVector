@@ -9,18 +9,26 @@ import numpy as np
 import pytest
 from nv.features.schema import TonightInput
 from nv.features.tonight import build_context_features, build_mood_vector, build_tonight_vector
+from nv.models.content import EMBEDDING_DIM
 
 
 def _stub_embed(texts: list[str]) -> np.ndarray:
     """Deterministic fake embedder: one-hot per distinct word, normalized."""
     vocab = sorted({word for text in texts for word in text.split()})
-    matrix = np.zeros((len(texts), 384), dtype=float)
+    matrix = np.zeros((len(texts), EMBEDDING_DIM), dtype=float)
     for i, text in enumerate(texts):
         for j, word in enumerate(vocab):
             if word in text.split():
                 matrix[i, j] = 1.0
     norms = np.linalg.norm(matrix, axis=1, keepdims=True)
     return matrix / np.where(norms == 0, 1.0, norms)
+
+
+def test_mood_vector_dimension_matches_movie_embeddings() -> None:
+    vector = build_mood_vector(('cozy',), '', _stub_embed)
+    assert vector.shape == (EMBEDDING_DIM,)
+    empty = build_mood_vector((), '', _stub_embed)
+    assert empty.shape == (EMBEDDING_DIM,)
 
 
 def test_mood_vector_with_selectors_is_normalized() -> None:
@@ -74,7 +82,7 @@ def test_tonight_vector_combines_mood_and_context() -> None:
     user_input = TonightInput(mood_selectors=('cozy',), energy=4, company='family')
     vector = build_tonight_vector(user_input, _stub_embed)
     context = build_context_features(user_input)
-    assert vector.shape == (384 + len(context),)
+    assert vector.shape == (EMBEDDING_DIM + len(context),)
     assert np.array_equal(vector[-len(context) :], context)
 
 

@@ -19,6 +19,7 @@ import numpy as np
 
 from nv.features.mood_bank import anchor_texts
 from nv.features.schema import COMPANY_OPTIONS, ENERGY_MAX, ENERGY_MIN, TonightInput
+from nv.models.content import EMBEDDING_DIM
 
 # How much the free text counts against the selected mood selectors. The
 # selectors anchor the mood; the free text only nudges it.
@@ -29,7 +30,7 @@ SELECTOR_WEIGHT = 0.7
 def _embed_texts(texts: list[str], embed_fn) -> np.ndarray:
     """Embed a list of texts into a matrix, one row per text."""
     if not texts:
-        return np.zeros((0, 384), dtype=float)
+        return np.zeros((0, EMBEDDING_DIM), dtype=float)
     return np.asarray(embed_fn(texts), dtype=float)
 
 
@@ -58,7 +59,7 @@ def build_mood_vector(
         parts.append((text_matrix[0], FREE_TEXT_WEIGHT))
 
     if not parts:
-        return np.zeros((384,), dtype=float)
+        return np.zeros((EMBEDDING_DIM,), dtype=float)
 
     total = np.zeros_like(parts[0][0])
     weight_sum = 0.0

@@ -6,8 +6,9 @@ never assumed safe.
 """
 
 import pandas as pd
+import pytest
 from nv.features.schema import TonightInput
-from nv.filters.constraints import apply_hard_filters
+from nv.filters.constraints import MissingColumnError, apply_hard_filters
 
 
 def _movies() -> pd.DataFrame:
@@ -105,3 +106,9 @@ def test_filters_combine_in_order() -> None:
     result = apply_hard_filters(_movies(), user_input)
     # Movies 1, 5, 6 fit the time window and are clean in every category.
     assert set(result['movieId']) == {1, 5, 6}
+
+
+def test_missing_flag_column_raises_clear_error() -> None:
+    bare = _movies().drop(columns=['violence', 'sex', 'strong_language', 'adult'])
+    with pytest.raises(MissingColumnError, match='missing columns'):
+        apply_hard_filters(bare, TonightInput(no_violence=True))

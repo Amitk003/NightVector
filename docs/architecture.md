@@ -41,8 +41,10 @@ The whole flow lives in a single recommendation pipeline. In simple terms:
 1. Parse. The form input from the UI becomes a structured object. This is
    done by code in nv/features/.
 2. Build the tonight vector. The mood text and selectors become an embedding,
-   and the numeric and one-hot fields are normalized. It all becomes one
-   vector. This is also in nv/features/.
+   and the numeric and one-hot fields are normalized. The compact mood
+   sub-vector (same dimension as the movie embeddings) is what is matched
+   against movies in the score step; the context fields are normalized
+   alongside it for the downstream scoring. This is also in nv/features/.
 3. Hard filter. Any movie that breaks the time, year, language, or content
    rules is removed. This is nv/filters/.
 4. Score. The hybrid ranker in nv/models/ combines a content score, a

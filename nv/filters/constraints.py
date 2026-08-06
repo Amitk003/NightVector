@@ -19,13 +19,43 @@ from nv.features.schema import TonightInput
 FLAG_CATEGORIES = ('violence', 'sex', 'strong_language', 'adult')
 _NO_FLAG = 'no-flag'
 
+# Columns the filters rely on to apply their rules. They are produced by the
+# clean dataset builder (metadata merge and content flags) before filtering.
+REQUIRED_COLUMNS = (
+    'runtime_minutes',
+    'year',
+    'original_language',
+    *FLAG_CATEGORIES,
+)
+
+
+class MissingColumnError(ValueError):
+    """Raised when the filterable columns are absent from the movies table."""
+
+
+def _require_columns(movies: pd.DataFrame) -> None:
+    """Raise a clear error when a column the filters need is missing.
+
+    The filters never guess: if the safety flags or metadata were not merged
+    in, the movies cannot be filtered safely, so filtering refuses to run.
+    """
+    missing = [column for column in REQUIRED_COLUMNS if column not in movies.columns]
+    if missing:
+        names = ', '.join(missing)
+        raise MissingColumnError(
+            f'Cannot filter: movies table is missing columns: {names}. '
+            'Merge metadata and content flags before applying hard filters.'
+        )
+
 
 def apply_hard_filters(movies: pd.DataFrame, user_input: TonightInput) -> pd.DataFrame:
     """Remove every movie that breaks the user's hard rules.
 
     Returns the movies that survive all active constraints. Empty rules (0
     minutes, 0 year, any language, all safety toggles off) keep everything.
+    Raises MissingColumnError when the required columns are not present.
     """
+    _require_columns(movies)
     filtered = movies
 
     if user_input.available_minutes > 0:

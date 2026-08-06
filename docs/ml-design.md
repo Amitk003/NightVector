@@ -44,9 +44,12 @@ It is built by nv/features/tonight.py from two parts:
 - the mood vector: the selected mood selectors are anchored by the mood bank
   (each selector has a canonical phrase embedded into the same space as the
   movie descriptions), and free text is a soft modifier on top. The
-  selectors anchor the mood; free text only nudges it.
+  selectors anchor the mood; free text only nudges it. This sub-vector keeps
+  the same dimension as the movie embeddings, so it is the part matched
+  against movies.
 - context features: normalized numeric fields such as energy, plus one-hot
-  fields such as company.
+  fields such as company. They sit alongside the mood vector and feed the
+  downstream scoring, not the movie matching.
 
 ## The mood bank
 
