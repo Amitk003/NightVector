@@ -115,12 +115,19 @@ def build_description_rows(movies: pd.DataFrame) -> list[dict]:
     Each record has the movie id, the description text, and a stable hash of
     that text so the embedding cache can tell when a movie changed.
     """
+
+    def _safe_str(value) -> str:
+        """Return a clean string, or empty for any missing value."""
+        if value is None or pd.isna(value):
+            return ''
+        return str(value)
+
     rows = []
     for _, row in movies.iterrows():
         flags = {name: row.get(name, 'no-flag') for name in _FLAG_COLUMNS}
         description = build_description(
-            str(row.get('overview') or ''),
-            str(row.get('genres') or ''),
+            _safe_str(row.get('overview')),
+            _safe_str(row.get('genres')),
             flags,
         )
         rows.append(

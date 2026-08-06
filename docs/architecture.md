@@ -14,15 +14,21 @@ the system.
 
 ## The core package (nv/)
 
-Today the package has one module: nv/config.py, which holds all settings in
-one typed place, read from the environment. The subfolders below are planned
-and will be added by the branches that build them:
+The package is split by responsibility. Each submodule owns one job so it
+stays small and testable:
 
-- nv/data/: loads and cleans the movie dataset and ratings.
+- nv/config.py: all runtime settings in one typed place, read from the
+  environment.
+- nv/data/: loads and cleans the movie dataset, ratings, and metadata. It
+  also holds the bundled offline sample data.
+- nv/models/: the machine learning pieces. Today it has the content
+  embedding module (nv/models/content.py).
+
+The planned subfolders below are added on the branches that build them:
+
 - nv/features/: turns form input into structured features and the tonight
   vector. Includes the mood bank.
 - nv/filters/: hard constraint filters applied before any scoring.
-- nv/models/: the machine learning pieces (content, collaborative, hybrid).
 - nv/explain/: builds the plain language explanation for a pick.
 
 ## How a request flows

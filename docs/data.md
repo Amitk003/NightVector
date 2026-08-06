@@ -19,8 +19,8 @@ app works offline.
   links file, then pulls runtime, language, overview, genres, and vote
   average. Results are cached to data/processed/.
 3. Feature engineering creates:
-   - minutes from runtime.
-   - a language bucket (English or non-English).
+   - runtime_minutes from the TMDB runtime value.
+   - original_language (the movie's language).
    - multi-hot genre columns.
    - content flags (violence, sex, strong language) from a keyword rule
      based on overview and genres.
