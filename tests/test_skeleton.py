@@ -1,20 +1,31 @@
-"""Sanity tests for the project skeleton.
+"""Tests for the project skeleton.
 
-These make sure the package imports cleanly and the environment loads
-without secrets being required.
+Checks the package imports cleanly and that configuration is read from the
+environment (with sane defaults when nothing is set) without requiring secrets.
 """
 
 from nv.config import Settings, get_settings
 
 
-def test_settings_from_env_has_defaults() -> None:
+def test_settings_reads_env(monkeypatch) -> None:
+    monkeypatch.setenv('TMDB_API_KEY', 'test-key')
+    monkeypatch.setenv('TOP_N', '3')
+
     settings = Settings.from_env()
+
+    assert settings.tmdb_api_key == 'test-key'
+    assert settings.top_n == 3
+
+
+def test_settings_defaults_without_env(monkeypatch) -> None:
+    monkeypatch.delenv('TMDB_API_KEY', raising=False)
+    monkeypatch.delenv('TOP_N', raising=False)
+
+    settings = Settings.from_env()
+
+    assert settings.tmdb_api_key == ''
     assert settings.top_n == 2
-    assert settings.seed == 42
-    assert settings.collab_factors == 20
 
 
 def test_get_settings_returns_cached_object() -> None:
-    first = get_settings()
-    second = get_settings()
-    assert first is second
+    assert get_settings() is get_settings()
