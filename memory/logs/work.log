@@ -73,3 +73,29 @@ history of setup and decisions, without needing the git log alone.
 - Rewrote README.md in selling style with no em dashes and no emojis.
 - Verified no emojis in docs, memory, and README (python scan).
 - Committed as 4 commits and pushed to origin/docs-memory.
+
+## data branch session
+
+- 2026-08-06: Created branch data from main.
+- Added data dependencies to requirements.txt (pandas, numpy, pyarrow,
+  requests, tqdm) because this branch uses them.
+- Downloaded MovieLens latest-small to data/raw/ml-latest-small via
+  scripts/download_data.py. It has 9742 movies, 100836 ratings, 610 users.
+- Added nv/data/content_flags.py: rule based flags (violence, sex, strong
+  language, adult) with values flag/no-flag/unknown. Movies with no overview
+  are unknown, never silently clean.
+- Added nv/data/loaders.py: read raw files, parse year and title, merge
+  metadata, add multi-hot genre columns, build clean parquet files.
+- Added nv/data/sample_metadata.csv: curated offline fallback metadata for 46
+  well known movies (runtime, language, overview), so the app works offline.
+- Added scripts/enrich_tmdb.py: fetches TMDB metadata when a key is set and
+  caches it. No key, no change.
+- Added scripts/verify_data.py: prints dataset summary with unknown coverage.
+- Found and fixed a real safety bug: pandas NaN overview became the string
+  "nan", which is non-empty, so movies without overview looked clean.
+  Now missing text is normalized to empty and treated as unknown.
+- Added tests for content flags and loaders. All 17 tests pass.
+- 46 movies currently have metadata in no-key mode. The roadmap target of
+  1000 without keys needs a larger bundled sample or a TMDB key run. Flagged
+  to the owner.
+- Committed as 7 commits, ready to push.
