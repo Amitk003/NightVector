@@ -143,10 +143,17 @@ def apply_metadata(movies: pd.DataFrame, metadata: pd.DataFrame) -> pd.DataFrame
 
 def add_content_flags(movies: pd.DataFrame) -> pd.DataFrame:
     """Add per category content flags using the rule based classifier."""
+
+    def _safe_str(value) -> str:
+        """Return a clean string, or empty for any missing value."""
+        if value is None or pd.isna(value):
+            return ''
+        return str(value)
+
     flag_rows = movies.apply(
         lambda row: classify_flags(
-            str(row.get('overview') or ''),
-            str(row.get('genres') or ''),
+            _safe_str(row.get('overview')),
+            _safe_str(row.get('genres')),
         ).asdict(),
         axis=1,
     )
@@ -168,17 +175,40 @@ def build_clean_dataset(metadata: pd.DataFrame | None = None) -> tuple[pd.DataFr
     return movies, ratings
 
 
+def _source_paths() -> list[Path]:
+    """Return the source files that feed the clean dataset."""
+    paths = [MOVIES_RAW, RATINGS_RAW, LINKS_RAW]
+    if metadata_clean_path().exists():
+        paths.append(metadata_clean_path())
+    return paths
+
+
+def _is_cache_stale() -> bool:
+    """Return True when the clean cache was built from older source data.
+
+    The cache is rebuilt when any raw MovieLens file or the enriched metadata
+    file is newer than the cached movies table. This keeps the loader honest
+    after a new download or a new TMDB enrichment run, instead of silently
+    serving a stale snapshot.
+    """
+    movies_cache = movies_clean_path()
+    if not movies_cache.exists():
+        return True
+    cache_mtime = movies_cache.stat().st_mtime
+    return any(path.stat().st_mtime > cache_mtime for path in _source_paths() if path.exists())
+
+
 def load_clean_movies() -> pd.DataFrame:
-    """Load the clean movie table, building it first if missing."""
-    if movies_clean_path().exists():
+    """Load the clean movie table, rebuilding it when the cache is stale."""
+    if movies_clean_path().exists() and not _is_cache_stale():
         return pd.read_parquet(movies_clean_path())
     movies, _ = build_clean_dataset()
     return movies
 
 
 def load_clean_ratings() -> pd.DataFrame:
-    """Load the clean ratings table, building it first if missing."""
-    if ratings_clean_path().exists():
+    """Load the clean ratings table, rebuilding it when the cache is stale."""
+    if ratings_clean_path().exists() and not _is_cache_stale():
         return pd.read_parquet(ratings_clean_path())
     _, ratings = build_clean_dataset()
     return ratings
