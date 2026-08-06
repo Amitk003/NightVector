@@ -21,14 +21,17 @@ stays small and testable:
   environment.
 - nv/data/: loads and cleans the movie dataset, ratings, and metadata. It
   also holds the bundled offline sample data.
+- nv/features/: turns form input into structured features and the tonight
+  vector. It owns the input schema (schema.py), the mood bank
+  (mood_bank.py), and the vector builder (tonight.py).
+- nv/filters/: hard constraint filters applied before any scoring
+  (constraints.py). A movie that breaks a rule never reaches the ranking
+  step.
 - nv/models/: the machine learning pieces. Today it has the content
   embedding module (nv/models/content.py).
 
-The planned subfolders below are added on the branches that build them:
+The planned subfolder below is added on the branch that builds it:
 
-- nv/features/: turns form input into structured features and the tonight
-  vector. Includes the mood bank.
-- nv/filters/: hard constraint filters applied before any scoring.
 - nv/explain/: builds the plain language explanation for a pick.
 
 ## How a request flows
