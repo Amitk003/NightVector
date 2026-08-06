@@ -106,10 +106,7 @@ def cold_start_score(
     when the fold-in was used and "popular" when the fallback ran, so
     explanations can be honest about where the score came from.
     """
-    if user_factor is None:
-        factor = cold_start_factor(model, movies, selectors)
-    else:
-        factor = user_factor
+    factor = cold_start_factor(model, movies, selectors) if user_factor is None else user_factor
 
     if factor is None:
         return popularity_score(model, movie_id), 'popular'
