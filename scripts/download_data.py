@@ -14,10 +14,14 @@ https://grouplens.org/datasets/movielens/
 from __future__ import annotations
 
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from nv.data.loaders import BUNDLED_MOVIES, BUNDLED_RATINGS
 
 MOVIELENS_URL = 'https://files.grouplens.org/datasets/movielens/ml-latest-small.zip'
