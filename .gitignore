@@ -68,3 +68,5 @@ runtime_logs/
 # Key files that may contain secrets
 *.key
 *.pem
+# Private project memory (never pushed to github)
+memory/

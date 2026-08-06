@@ -23,10 +23,11 @@ The goal is to end decision fatigue. One clear choice, fast, with a reason.
 
 ## Other useful places
 
-- memory/ in the repo root: the project memory (idea, roadmap, work log,
-  saved instructions). Read memory/memory.md first if you are new.
-- ROADMAP: see memory/roadmap.md for the full build plan.
+- docs/getting-started.md: how to run the app.
 - README.md at the repo root: a quick overview for visitors.
+- The project also keeps a private memory folder (idea, roadmap, work log,
+  saved instructions) that stays local and is not part of the pushed
+  repository. Ask the owner if you need to see it.
 
 ## Simple summary of how it works
 
