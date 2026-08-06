@@ -27,8 +27,9 @@ stays small and testable:
 - nv/filters/: hard constraint filters applied before any scoring
   (constraints.py). A movie that breaks a rule never reaches the ranking
   step.
-- nv/models/: the machine learning pieces. Today it has the content
-  embedding module (nv/models/content.py).
+- nv/models/: the machine learning pieces. It has the content embedding
+  module (nv/models/content.py) and the collaborative model with its
+  cold-start fold-in (nv/models/collaborative.py and cold_start.py).
 
 The planned subfolder below is added on the branch that builds it:
 

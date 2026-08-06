@@ -64,13 +64,20 @@ collaborative cold start.
 A brand new user has no rating history. So the collaborative model cannot
 start from a known user. The chosen approach:
 
-1. Build a synthetic pseudo-user. Take the mean rating over real users for
-   movies that match the mood and rules, weighted by the mood bank.
-2. Fold the pseudo-user into the trained SVD latent space. With a ridge term
-   for stability, solve for a latent factor and predict each movie.
-3. When the pseudo-user has rated fewer movies than the number of latent
-   factors, the prediction is not trustworthy. Fall back to the global
-   popularity percentile and honestly label the pick as "popular".
+1. Build a synthetic pseudo-user. Take the mood selectors and their genre
+   weights from the mood bank. Movies in the top weighted genres are rated
+   high (5.0), and a contrast set from other genres is rated low (2.0).
+   The contrast is essential: a flat average rating carries no preference
+   signal, so it would collapse the fold-in to pure popularity.
+2. Fold the pseudo-user into the trained SVD latent space. The prediction
+   formula is pred = mu + bu + bi + <pu, qi>. The known ratings are centered
+   by mu and item bias, then solved with a ridge term:
+   f = y V (Vt V + lambda I)^-1, and each candidate is scored as
+   mu + bi + f . V[:, movie], mapped to 0-1.
+3. When the pseudo-user has fewer rated movies than the number of latent
+   factors (n < k), the solve is underdetermined and the factor is not
+   trustworthy. Fall back to the global popularity percentile and honestly
+   label the pick as "popular".
 
 The pseudo-user path is always computed and always labeled. It is never
 silently replaced by popularity.
