@@ -15,6 +15,12 @@ content tags) into a vector. The user's mood is turned into a vector the same
 way. The content score is the cosine similarity between the user mood vector
 and the movie vector. Movies that feel like what the user wants rank higher.
 
+The movie vectors are built in advance by scripts/embed_movies.py and cached
+in models_cache/ (movie_embeddings.npy plus a sidecar json). The build is
+incremental: only movies whose description changed are re-embedded. When the
+sentence transformer model is not available (offline, no torch), the script
+falls back to a TF-IDF embedding so the app still works.
+
 ### 2. Collaborative score
 
 A matrix factorization model (SVD from scikit-surprise) is trained on MovieLens
