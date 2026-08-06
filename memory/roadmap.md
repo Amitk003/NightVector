@@ -2,7 +2,7 @@
 
 > Goal: a Streamlit movie recommendation app that turns "tonight's situation" into a
 > **tonight vector**, applies hard filters, then ranks the survivors with a hybrid ML
-> model to return 1–2 justified picks. Kills decision fatigue.
+> model to return 1-2 justified picks. Kills decision fatigue.
 
 Environment: Windows / PowerShell 5.1, Python 3.11.9, pip 24.0, git available.
 
@@ -84,7 +84,7 @@ plumbing on the idea.
 
 ### Tasks
 1. Reuse the barest data slice (movies with runtime + overview only).
-   - **Bundle a tiny static dataset (~50–100 well-known movies with overview + runtime) into the
+   - **Bundle a tiny static dataset (~50-100 well-known movies with overview + runtime) into the
      slice** - Phase 0.5 depends only on Phase 0, *not* on Phase 1's pipeline, so it cannot borrow
      Phase 1 data. (This is consistent with its throwaway purpose and keeps it demoable day one.)
 2. Minimal `recommend()` - hard filter (time/language) then TF-IDF cosine on `mood_text`
@@ -98,7 +98,7 @@ plumbing on the idea.
 - An ugly-but-working app that feels like the final product's cheapest version.
 
 ### Acceptance Criteria
-- [ ] Someone without training can go form → 1–2 cards → refine in under a minute.
+- [ ] Someone without training can go form → 1-2 cards → refine in under a minute.
 - [ ] The "one justified pick vs. a list" reaction is observed and noted.
 - [ ] We learn what fields matter before betting on the full schema.
 
@@ -179,7 +179,7 @@ and content attributes (for filtering).
    - `available_minutes` (int, 0 = no limit)
    - `mood_text` (free text) + `mood_selectors` (multi-select: tired, stressed, laugh, meaningful…)
    - `company` (solo / partner / friends / family / kids)
-   - `energy` (1–5)
+   - `energy` (1-5)
    - `min_year`, `max_runtime`, `language`, `no_violence`, `no_sex`, `no_strong_language`, `adult_content_ok`, `kid_friendly`
 2. **THE MOOD BANK** (`nv/features/mood_bank.py`) - the bridge between UI words and math,
    owned here so it is *not* an afterthought:
@@ -222,7 +222,7 @@ and content attributes (for filtering).
 ### Tasks
 1. `scripts/train_collab.py`:
    - **Path A (recommended, light):** Surprise `SVD` (k=20) trained on MovieLens ratings.
-   - Fallback: scikit-learn `TruncatedSVD` on the user–item matrix if Surprise is awkward to install.
+   - Fallback: scikit-learn `TruncatedSVD` on the user-item matrix if Surprise is awkward to install.
 2. **THE COLD-START PROBLEM - owned, not a sub-bullet.** A brand-new user has no rating history,
    so what feeds SVD? Concrete default strategy (in order):
    a. **Synthetic pseudo-user:** build a *virtual user row* = mean of all real users' ratings for
@@ -235,11 +235,11 @@ and content attributes (for filtering).
          new user). This isolates the `⟨p_u, q_i⟩` term we are solving for.
       2. **Solve for the latent factor** `f` (1×k): `f = y · Vᵀ · (V·Vᵀ + λI)⁻¹`.
       3. **Predict each candidate** and re-apply the bias: `pred(movie) = μ + b_i + f · V[:,movie]`,
-         then map to 0–1 for `collab_score`.
+         then map to 0-1 for `collab_score`.
       Omitting `μ`/`b_i` is not a scale nitpick - item bias varies per movie, so it changes candidate
       *order*, not just magnitude. (Simpler alternative: append the pseudo-user row and refit - slower,
       simpler; **pick one and document it**.)
-   c. Map the predicted rating to 0–1 `collab_score`.
+   c. Map the predicted rating to 0-1 `collab_score`.
    d. **Declared fallback (matches the math):** with `λI` the k×k inverse is technically always
       invertible - but when the pseudo-user has rated **`n < k`** movies the system is
       **underdetermined** (solving k factors from fewer than k observations), so `f` is an
@@ -248,7 +248,7 @@ and content attributes (for filtering).
       and mark the explanation as "popular pick" (honest labeling).
    - `cold_start_score(movie, mood_vector)` is unit-tested so the *chosen* mechanism (fold-in vs
      refit) and the popularity fallback are explicit and covered, not emergent.
-3. Per-candidate `collab_score(movie)`: the cold-start predicted rating (normalized 0–1) or the
+3. Per-candidate `collab_score(movie)`: the cold-start predicted rating (normalized 0-1) or the
    popularity-percentile fallback.
 4. Persist model + per-movie scores → `models_cache/collab_*.joblib` + `collab_scores.parquet`.
 5. Tests: scores in [0,1], pseudo-user path beats pure popularity on a held-out seed for a
@@ -272,7 +272,7 @@ and content attributes (for filtering).
 
 ## Phase 5 - Hybrid Ranker + Recommendation Endpoint
 
-**Goal:** Combine content + collaborative + context-fit into one final score and return 1–2 picks.
+**Goal:** Combine content + collaborative + context-fit into one final score and return 1-2 picks.
 
 ### Tasks
 1. `nv/models/hybrid.py`:
@@ -301,7 +301,7 @@ and content attributes (for filtering).
 
 ### Acceptance Criteria
 - [ ] Top results always respect hard filters.
-- [ ] Returns exactly 1–2 results, a refine prompt (best < MIN_MATCH_SCORE), or a graceful empty-state message - never a forced bad pick.
+- [ ] Returns exactly 1-2 results, a refine prompt (best < MIN_MATCH_SCORE), or a graceful empty-state message - never a forced bad pick.
 - [ ] Deterministic given same input (seed).
 - [ ] `tune_weights.py` runs against `tonight_gold.json` and reports tuned vs. default weights.
 
@@ -316,7 +316,7 @@ and content attributes (for filtering).
    - Template explanations referencing actual constraints:
      e.g. *"94 min - fits your 95-min window."* / *"Drama + thoughtful tone matches 'want something meaningful'."* / *"High-energy comedy, good for friends."* / *"No violence per your filter."*
 2. `nv/explain/llm.py` (optional):
-   - Free-tier LLM (e.g. Groq/OpenRouter free models or local Ollama) generates 2–3 sentences.
+   - Free-tier LLM (e.g. Groq/OpenRouter free models or local Ollama) generates 2-3 sentences.
    - Strict prompt schema; JSON validation; timeout; silent fallback to rules on any failure.
 3. Score display: match % with breakdown (content/collab/context bars).
 4. Tests: rules fallback always non-empty; LLM output validated or dropped.
@@ -356,7 +356,7 @@ and content attributes (for filtering).
 - Full app runnable with `streamlit run app/streamlit_app.py`.
 
 ### Acceptance Criteria
-- [ ] End-to-end: form → 1–2 cards → accept/refine works locally.
+- [ ] End-to-end: form → 1-2 cards → accept/refine works locally.
 - [ ] Poster/explanation render; graceful placeholders offline.
 - [ ] Feedback changes the rank order on re-roll.
 
@@ -414,7 +414,7 @@ and content attributes (for filtering).
 
 ## Suggested Sequencing & Checkpoints
 
-Phases 5–7 share a single outcome vocabulary: **good pick (score ≥ MIN), refine (score < MIN, show
+Phases 5-7 share a single outcome vocabulary: **good pick (score ≥ MIN), refine (score < MIN, show
 constraints to loosen), or empty (no candidates clear hard filters).** The UI must render all three
 distinctly (Phase 7 acceptance).
 
@@ -424,17 +424,17 @@ distinctly (Phase 7 acceptance).
 | 0.5 Vertical Slice | 0 | S | ugly-but-working product loop |
 | 1 Data | 0 | M | dataset summary |
 | 2 Embeddings | 1 | M | similar-movie sanity |
-| 3 Vector + Filters | 1 | S–M | filter unit tests |
-| 4 Collaborative | 1 | M–L (cold-start is real work) | trained model loads |
+| 3 Vector + Filters | 1 | S-M | filter unit tests |
+| 4 Collaborative | 1 | M-L (cold-start is real work) | trained model loads |
 | 5 Hybrid + Endpoint | 2,3,4 | M | `recommend()` CLI output |
-| 6 Explanations | 5 | S–M | explanation text |
-| 7 UI | 3,5,6 | L–XL | full flow demo |
-| 8 Keys/Enhancements | 7 | S–M | optional features on |
-| 9 Eval + Polish | all | M–L | ship-ready |
+| 6 Explanations | 5 | S-M | explanation text |
+| 7 UI | 3,5,6 | L-XL | full flow demo |
+| 8 Keys/Enhancements | 7 | S-M | optional features on |
+| 9 Eval + Polish | all | M-L | ship-ready |
 
-S < 1 day · M ~1–2 days · L ~3–4 days · XL ~5+ days (single dev, intermediate ML)
+S < 1 day · M ~1-2 days · L ~3-4 days · XL ~5+ days (single dev, intermediate ML)
 Phase 0.5 is the cheap insurance that the product loop is proven before the heavy ML is built.
-Plan for ~15–20 days using Windows/PowerShell quirks + first-run model and data downloads. If the
+Plan for ~15-20 days using Windows/PowerShell quirks + first-run model and data downloads. If the
 deadline is hard, cut scope (skip Phase 8; keep embeddings cache) - never cut the hard-filter
 guarantee.
 
