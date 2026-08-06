@@ -35,7 +35,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-
 from surprise import SVD, Dataset, Reader
 
 K_FACTORS = 20
@@ -83,7 +82,7 @@ def train_collaborative(
 
     item_factors = np.zeros((n_movies, n_factors), dtype=float)
     item_biases = np.zeros(n_movies, dtype=float)
-    for inner, movie_id in enumerate(movie_ids):
+    for inner, _movie_id in enumerate(movie_ids):
         item_factors[inner] = model.qi[inner]
         item_biases[inner] = model.bi[inner]
 

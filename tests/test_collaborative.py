@@ -9,11 +9,8 @@ cold-start score stays in [0, 1].
 import numpy as np
 import pandas as pd
 import pytest
-
 from nv.models import collaborative as collab
 from nv.models.collaborative import (
-    K_FACTORS,
-    CollaborativeModel,
     fold_in_user,
     normalize_rating,
     popularity_score,
@@ -33,10 +30,7 @@ def _synthetic_ratings(n_users: int = 40, n_movies: int = 30) -> pd.DataFrame:
     for user in range(n_users):
         cluster = 0 if user < n_users // 2 else 1
         for movie in range(n_movies):
-            if (movie < 10) == (cluster == 0):
-                base = 4.5
-            else:
-                base = 2.0
+            base = 4.5 if (movie < 10) == (cluster == 0) else 2.0
             rating = float(np.clip(base + rng.normal(0, 0.4), 1, 5))
             rows.append((user, movie, rating))
     return pd.DataFrame(rows, columns=['userId', 'movieId', 'rating'])
