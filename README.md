@@ -1,8 +1,8 @@
 # NightVector (ContextRank)
 
 A Streamlit movie recommendation app that fights **decision fatigue**. Instead of
-returning a long list of "movies like X", you describe *tonight* — how much time you
-have, your mood, who you're with, and any hard rules — and NightVector turns that into a
+returning a long list of "movies like X", you describe *tonight*: how much time you
+have, your mood, who you're with, and any hard rules. NightVector turns that into a
 **tonight vector**, applies hard filters, and returns **one or two justified picks**.
 
 ## Quick start
@@ -16,7 +16,7 @@ source .venv/bin/activate      # macOS / Linux
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure (optional — the app runs fine with no keys)
+# Configure (optional; the app runs fine with no keys)
 copy .env.example .env         # Windows
 cp .env.example .env           # macOS / Linux
 
