@@ -54,30 +54,26 @@ trailers. Without it the app still works.
 ## Step 5: run the app
 
 ```bash
-make run
-```
-
-or directly:
-
-```bash
 python -m streamlit run app/streamlit_app.py
 ```
 
 Open the browser at the address shown by Streamlit (usually
 http://localhost:8501).
 
+If you have make installed, `make run` does the same thing.
+
 ## Run the tests and linter
-
-```bash
-make test
-make lint
-```
-
-Or directly:
 
 ```bash
 python -m pytest
 python -m ruff check .
+```
+
+Or, if you have make installed:
+
+```bash
+make test
+make lint
 ```
 
 ## Troubleshooting

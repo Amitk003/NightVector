@@ -1,5 +1,5 @@
 # Run the linter, formatter and tests with a single command
-.PHONY: install lint format test run data-verify
+.PHONY: install lint format test run
 
 install:
 	pip install -r requirements.txt
@@ -15,6 +15,3 @@ test:
 
 run:
 	python -m streamlit run app/streamlit_app.py
-
-data-verify:
-	python scripts/verify_data.py

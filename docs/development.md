@@ -17,7 +17,7 @@ python -m pytest
 
 ## Code rules
 
-- No em dashes. The long dash character (—) is not allowed in code or docs.
+- No em dashes. The long dash character (U+2014) is not allowed in code or docs.
   Use commas, colons, or a plain hyphen instead.
 - No emojis. No Unicode emoji characters in any file.
 - No magic numbers. Put settings in nv/config.py and read them from there.

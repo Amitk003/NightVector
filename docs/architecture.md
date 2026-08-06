@@ -6,7 +6,7 @@ the system.
 ## Folders
 
 - app/ holds the Streamlit entry point and the UI.
-- nv/ holds the core library. It is split by responsibility.
+- nv/ holds the core library. It is split by responsibility; see below.
 - scripts/ holds CLI tools for downloading data and training models.
 - tests/ holds the test suite.
 - data/ and models_cache/ hold downloaded data and trained artifacts. They
@@ -14,7 +14,10 @@ the system.
 
 ## The core package (nv/)
 
-- nv/config.py: all settings in one typed place, read from the environment.
+Today the package has one module: nv/config.py, which holds all settings in
+one typed place, read from the environment. The subfolders below are planned
+and will be added by the branches that build them:
+
 - nv/data/: loads and cleans the movie dataset and ratings.
 - nv/features/: turns form input into structured features and the tonight
   vector. Includes the mood bank.

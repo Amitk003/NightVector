@@ -22,14 +22,16 @@ Read memory/idea_research.md for the full idea and design research.
 ## Repo structure
 
 - app/           Streamlit entry point and UI code.
-- nv/            Core library package. Each subfolder has one job:
+- nv/            Core library package. It holds nv/config.py today.
+  Planned subfolders (added on the branches that build them), each with one
+  job:
   - nv/data/       Load and clean datasets.
   - nv/features/   Input parsing, mood bank, tonight vector builder.
   - nv/filters/    Hard constraint filters.
   - nv/models/     Content, collaborative, and hybrid ranker models.
   - nv/explain/    Explanation generator (rules fallback plus optional LLM).
   - nv/utils/      Shared helpers.
-  - nv/config.py   All runtime settings in one typed place.
+- nv/config.py   All runtime settings in one typed place.
 - scripts/       CLI tools (download data, train models, verify, evaluate).
 - tests/         Test suite. Run with pytest.
 - data/          Datasets. Gitignored (downloaded, not source).
@@ -66,7 +68,7 @@ The owner has specific working rules. Follow them for every change:
    clean.
 5. Best code quality. Follow the existing style. Run ruff and pytest before
    committing. Keep functions small, typed, and tested.
-6. No em dashes. Never use the long dash character (—) anywhere in code,
+6. No em dashes. Never use the long dash character (U+2014) anywhere in code,
    docs, or README. Use commas, colons, or plain dashes instead.
 7. No emojis. Never use emoji characters in code or docs.
 8. Simple English. Documentation uses plain, simple language. No fancy words.

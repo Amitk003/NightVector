@@ -45,7 +45,7 @@ python -m venv .venv
 source .venv/bin/activate      # macOS / Linux
 
 pip install -r requirements.txt
-make run
+python -m streamlit run app/streamlit_app.py
 ```
 
 Open the address Streamlit prints (usually http://localhost:8501).
