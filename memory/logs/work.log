@@ -57,3 +57,19 @@ history of setup and decisions, without needing the git log alone.
 
 - Engineer 2 (codex) reviews each branch. Changes made by the codex agent are
   reviewed by this project before being accepted.
+
+## docs-memory branch session
+
+- 2026-08-06: Created branch docs-memory from main.
+- Moved ROADMAP.md to memory/roadmap.md (git mv).
+- Fixed .gitignore so the memory logs folder is committed (was ignored by a
+  broad logs/ rule).
+- Created memory/idea_research.md with the project idea and research.
+- Created memory/memory.md with the project memory and owner working pattern.
+- Created memory/prompt.md as a saved copy of the owner instructions.
+- Created memory/logs/work.log for session logging.
+- Created docs/ with README, getting-started, architecture, ml-design, data,
+  and development guides in simple English.
+- Rewrote README.md in selling style with no em dashes and no emojis.
+- Verified no emojis in docs, memory, and README (python scan).
+- Committed as 4 commits and pushed to origin/docs-memory.
